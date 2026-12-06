@@ -44,7 +44,7 @@
         const legal=choices.filter(c=>c.ok);
         const dir=dirOverride ?? legal[0]?.dir ?? 0;
         intent={k:'push',ref,dir}; base.directions=choices;
-      } else if (verb!=='move') return {...base,why:'この行動の対象を選んでください'};
+      } else if (verb!=='move') return {...base,why:'이 행동의 대상을 골라 주세요'};
       return {...base,intent,...plan(st,frame.stateRevision,hero,intent)};
     }
     function current(shown,rev,hero,verb) {

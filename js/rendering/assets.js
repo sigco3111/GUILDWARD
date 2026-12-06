@@ -21,7 +21,7 @@
       const start=performance.now();
       rec.im.src='assets/spritestack/gw30-v1/'+path;
       let timer;
-      const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('読み込みがタイムアウトしました')),15000);});
+      const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('불러오기 시간이 초과되었습니다')),15000);});
       Promise.race([rec.im.decode(),timeout]).then(()=>{
         if (entries.get(path)!==rec) return;
         rec.ready=true;rec.ms=performance.now()-start;
@@ -85,7 +85,7 @@
   }
   function missing(id,name){
     const key=id+'/'+name;
-    if(!errors.has(key)){errors.set(key,key+' の正式クリップがありません');console.error(errors.get(key));}
+    if(!errors.has(key)){errors.set(key,key+' 의 정식 클립이 없습니다');console.error(errors.get(key));}
   }
   function stats() {
     const loaded = [...entries.values()].filter(r => r.ready);

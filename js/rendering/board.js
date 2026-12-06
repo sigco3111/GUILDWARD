@@ -192,7 +192,7 @@
           const y=Math.round(pos[1]-bodyHeight*zoom)-4,x=Math.round(pos[0]-width/2);
           ctx.fillStyle='#2b3136';ctx.fillRect(x-1,y-1,width+2,4);ctx.fillStyle=e.team==='e'?'#e59482':'#a9e5c2';
           ctx.fillRect(x,y,Math.ceil(width*e.hp/e.mhp),2);
-          if (e.ko || e.frozen) label(ctx,e.ko?'×':'凍',pos[0],y-2,'#f2d8bd');
+          if (e.ko || e.frozen) label(ctx,e.ko?'×':'얼',pos[0],y-2,'#f2d8bd');
         }
         if (debug) {
           if (!legacy && e.id===selected) {
@@ -212,7 +212,7 @@
       }
       for (const fx of overlays) {
         const e=view.byId[fx.id], p=fx.pos || [e.x,e.y,e.z];
-        const [x,y]=P(...p);label(ctx,fx.type==='reward'?'銀貨 +'+fx.n:'−'+fx.n,x,y-18*zoom-fx.p*12,'#fff0a2');
+        const [x,y]=P(...p);label(ctx,fx.type==='reward'?'은화 +'+fx.n:'−'+fx.n,x,y-18*zoom-fx.p*12,'#fff0a2');
       }
       if (debug) for (const m of view.markers) {
         const [x,y]=P(...m.point);ctx.fillStyle=m.key.startsWith('handoff')?'#6feaff':'#ff6958';ctx.fillRect(x-2,y-2,4,4);

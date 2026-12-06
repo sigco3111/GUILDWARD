@@ -256,10 +256,10 @@
   }
   function buy(p, id) {
     const s = D.SHOP.find(q => q.id === id);
-    if (!s || !s.when(p)) return { ok: false, why: 'まだ店にない' };
-    if (owns(p, s)) return { ok: false, why: 'もう持っている' };
-    if (s.needs && !p.up[s.needs]) { const pre = D.SHOP.find(q => q.id === s.needs); return { ok: false, why: '先に' + (pre ? pre.name : s.needs) + 'を' }; }
-    if (p.coins < s.cost) return { ok: false, why: '銀貨が足りない（あと ' + (s.cost - p.coins) + '）' };
+    if (!s || !s.when(p)) return { ok: false, why: '아직 가게에 없다' };
+    if (owns(p, s)) return { ok: false, why: '이미 가지고 있다' };
+    if (s.needs && !p.up[s.needs]) { const pre = D.SHOP.find(q => q.id === s.needs); return { ok: false, why: '먼저 ' + (pre ? pre.name : s.needs) + ' ' }; }
+    if (p.coins < s.cost) return { ok: false, why: '은화가 부족하다(앞으로 ' + (s.cost - p.coins) + ')' };
     p.coins -= s.cost;
     if (s.kind === 'charm') p.charms.push(id); else p.up[id] = true;
     return { ok: true, item: s };
@@ -283,20 +283,20 @@
   //   { k: 'devices', need: N, list: [{ name, by: [力…] }], text } … その組が動かせる、異なる装置が N 以上（持ち数を足しあわせない）
   // 力は、リコの手（射る・鉤縄・引く＝引き鉤を持っていれば）と、同行する仲間（出会ったあとのゲストもふくむ）の手。
   // 店の品・お守りは数えない（条件にしない）
-  const VERB_NAME = { push: '押す', freeze: '凍らせる', blast: '発破', shoot: '射る', rope: '鉤縄', pull: '引く', waft: 'あおぐ' };
+  const VERB_NAME = { push: '밀기', freeze: '얼리기', blast: '폭파', shoot: '쏘기', rope: '갈고리 밧줄', pull: '당기기', waft: '부채질' };
   function partyCheck(p, r, pair) {
     const out = { ok: true, why: '', have: null, need: null };
     if (!r) return out;
-    if (!pair || pair.length !== 2) return Object.assign(out, { ok: false, why: '同行する二人を選ぶ' });
+    if (!pair || pair.length !== 2) return Object.assign(out, { ok: false, why: '동행할 두 사람 고르기' });
     const bad = pair.find(id => (r.noPick || []).includes(id) || !(p.roster || []).includes(id));
-    if (bad) return Object.assign(out, { ok: false, why: 'この依頼では選べない仲間がいる' });
+    if (bad) return Object.assign(out, { ok: false, why: '이 의뢰에서는 고를 수 없는 동료가 있다' });
     const c = r.cond;
     if (!c) return out;
     const goers = pair.concat(r.guest && !pair.includes(r.guest) && !guestUnmet(p, r) ? [r.guest] : []);
     const v = verbsOf(goers, { hook: !!(p.up && p.up.hook) });   // 引き鉤は物語で必ず手に入る。ほかの道具は見ない
     if (c.k === 'ability') {
       const ok = c.any.some(x => v.has(x));
-      if (!ok) Object.assign(out, { ok: false, why: 'この依頼には、' + (c.who || c.any.map(x => VERB_NAME[x]).join('・') + 'の力を持つ仲間') + 'が一人要る' });
+      if (!ok) Object.assign(out, { ok: false, why: '이 의뢰에는 ' + (c.who || c.any.map(x => VERB_NAME[x]).join('·') + '의 힘을 가진 동료') + ' 한 명 필요하다' });
       return out;
     }
     if (c.k === 'devices') {
@@ -304,8 +304,8 @@
       out.have = can.length; out.need = c.need;
       if (can.length < c.need) {
         // リコの手だけで動かす装置（的・レバー）は、かっこの中が空になるので「リコの弓・引き鉤」と書く（v0.4）
-        const miss = c.list.filter(d => !can.includes(d)).map(d => { const v = d.by.filter(x => x !== 'shoot' && x !== 'rope' && x !== 'pull').map(x => VERB_NAME[x]).join('・'); return d.name + '（' + (v || (d.by.includes('pull') ? 'リコの引き鉤' : 'リコの弓')) + '）'; });
-        Object.assign(out, { ok: false, why: 'この二人で動かせる装置は ' + can.length + ' つ（' + c.need + ' つ要る）。動かせない装置：' + miss.join('・') });
+        const miss = c.list.filter(d => !can.includes(d)).map(d => { const v = d.by.filter(x => x !== 'shoot' && x !== 'rope' && x !== 'pull').map(x => VERB_NAME[x]).join('·'); return d.name + '(' + (v || (d.by.includes('pull') ? '리코의 당김 갈고리' : '리코의 활')) + ')'; });
+        Object.assign(out, { ok: false, why: '이 두 사람으로 움직일 수 있는 장치는 ' + can.length + ' 개(' + c.need + ' 개 필요). 움직일 수 없는 장치: ' + miss.join('·') });
       }
       return out;
     }
@@ -325,7 +325,7 @@
   // 評価の出発点も通常の達成・購入処理を通す。初期の印と所持金だけは評価の指定値。
   function evaluationProfile(slot, model, gear) {
     const last = { A: 8, B: 11, C: 12 }[slot], S = root.S21;
-    if (!last || !Object.hasOwn(S.MODELS, model) || !['standard', 'first'].includes(gear)) throw new Error('評価条件が不明');
+    if (!last || !Object.hasOwn(S.MODELS, model) || !['standard', 'first'].includes(gear)) throw new Error('평가 조건 불명');
     const p = newProfile();
     for (let i = 1; i <= last; i++) {
       const id = 'm' + i, r = D.req(id);
